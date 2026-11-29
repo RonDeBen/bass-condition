@@ -1,0 +1,1 @@
+{"playback_id":7,"state":"Complete","transport":"Http","error":null,"total_frames":5,"received_frames":5,"submitted_frames":5,"queued_frames":0,"underruns":0,"i2s_errors":0,"wifi_ps":1,"wifi_ps_read_error":0,"memory":{"internal_8bit":{"free":200000,"minimum":190000,"largest":180000},"internal_dma":{"free":190000,"minimum":180000,"largest":170000}}}

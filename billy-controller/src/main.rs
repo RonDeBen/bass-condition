@@ -1,4 +1,6 @@
 pub mod billy;
+pub mod memory_utils;
+mod request_body;
 pub mod websocket_server;
 
 use std::sync::{Arc, Mutex};
@@ -11,9 +13,9 @@ use esp_idf_svc::{
 use anyhow::{anyhow, Result};
 
 use crate::billy::BillyBass;
+use crate::memory_utils::MemoryInfo;
 use crate::websocket_server::ApiServer;
 
-// WiFi credentials - replace with your actual values or use env vars
 const SERVER_PORT: u16 = 8080;
 
 fn main() -> Result<()> {
@@ -29,6 +31,10 @@ fn main() -> Result<()> {
     let billy = BillyBass::new(peripherals.pins, peripherals.ledc);
     let fish = Arc::new(Mutex::new(billy));
 
+    // Show initial memory status
+    log::info!("=== Initial Memory Status ===");
+    MemoryInfo::current().log();
+
     // Test the fish briefly to ensure hardware is working
     {
         let mut fish = fish.lock().unwrap();
@@ -41,6 +47,10 @@ fn main() -> Result<()> {
         fish.mouth_stop();
         fish.head_slowed_stop();
     }
+
+    // Show memory after initialization
+    log::info!("=== Memory After Initialization ===");
+    MemoryInfo::current().log();
 
     // Set up WiFi
     log::info!("Connecting to WiFi...");
@@ -56,8 +66,11 @@ fn main() -> Result<()> {
     log::info!("Got past this wifi");
 
     // Convert WiFi credentials to heapless strings
-    let wifi_ssid: &str = &std::env::var("WIFI_SSID").expect("please set ssid");
-    let wifi_pass: &str = &std::env::var("WIFI_PASSWORD").expect("please set wifi password");
+    let wifi_ssid = env!("WIFI_SSID", "set WIFI_SSID before building the controller");
+    let wifi_pass = env!(
+        "WIFI_PASSWORD",
+        "set WIFI_PASSWORD before building the controller"
+    );
 
     // Convert to heapless strings
     let mut ssid_hl: heapless::String<32> = heapless::String::new();

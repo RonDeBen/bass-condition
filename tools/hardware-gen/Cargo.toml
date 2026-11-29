@@ -1,0 +1,12 @@
+[package]
+name = "hardware-gen"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+# Keep toml's transitive dependency compatible with the controller's Rust 1.77.
+indexmap = "=2.7.1"

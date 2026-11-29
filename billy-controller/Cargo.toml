@@ -5,6 +5,7 @@ authors = ["Ron De Benedetti <RonDeBen@gmail.com>"]
 edition = "2021"
 resolver = "2"
 rust-version = "1.77"
+default-run = "billy-controller"
 
 [[bin]]
 name = "billy-controller"
@@ -18,7 +19,9 @@ debug = true    # Symbols are nice and they don't increase the size on Flash
 opt-level = "z"
 
 [features]
-default = []
+default = ["embassy"]
+
+embassy = ["esp-idf-svc/embassy-time-driver", "esp-idf-svc/embassy-sync"]
 
 experimental = ["esp-idf-svc/experimental"]
 
@@ -26,8 +29,6 @@ experimental = ["esp-idf-svc/experimental"]
 log = "0.4"
 esp-idf-svc = { version = "0.51", features = [
   "critical-section",
-  "embassy-time-driver",
-  "embassy-sync",
 ] }
 embedded-svc = "0.28.1"
 shared-models = { path = "../shared-models" }
@@ -37,3 +38,4 @@ heapless = "0.8.0"
 
 [build-dependencies]
 embuild = "0.33"
+hardware-gen = { path = "../tools/hardware-gen" }

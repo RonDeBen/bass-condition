@@ -1,0 +1,136 @@
+[tools]
+python = "3.11.14"
+cmake = "3.30.3"
+ninja = "1.13.2"
+"cargo:espup" = "0.19.0"
+"cargo:espflash" = "4.7.0"
+"cargo:ldproxy" = "0.3.5"
+
+[env]
+_.source = "{{config_root}}/.mise/export-esp.sh"
+
+[tasks.setup]
+description = "Install the ESP32 Rust toolchain and generate its local environment"
+run = """
+mkdir -p .mise
+espup install --targets esp32,esp32s3 --std --export-file .mise/export-esp.sh
+"""
+
+[tasks.ports]
+description = "List serial ports without connecting to a device"
+run = "espflash list-ports --list-all-ports"
+
+[tasks.board-info]
+description = "Identify the board at ESPFLASH_PORT without flashing"
+run = """
+: "${ESPFLASH_PORT:?Set ESPFLASH_PORT to your ESP32 serial port (see README.md)}"
+espflash board-info --non-interactive
+"""
+
+[tasks.build-blink]
+description = "Build the blink example without credentials or hardware"
+dir = "{{config_root}}/billy-controller"
+run = """
+: "${LIBCLANG_PATH:?Run mise run setup before building}"
+python3 ../tools/firmware.py build --release --example blink --no-default-features
+"""
+
+[tasks.flash-blink]
+description = "Build and flash blink at ESPFLASH_PORT, then monitor serial output"
+dir = "{{config_root}}/billy-controller"
+raw = true
+run = """
+: "${LIBCLANG_PATH:?Run mise run setup before building}"
+: "${ESPFLASH_PORT:?Set ESPFLASH_PORT to your ESP32 serial port (see README.md)}"
+python3 ../tools/firmware.py run --release --example blink --no-default-features
+"""
+
+[tasks.build-audio]
+description = "Build the standalone PCM5102 stereo audio test without credentials or hardware"
+dir = "{{config_root}}/billy-controller"
+run = """
+: "${LIBCLANG_PATH:?Run mise run setup before building}"
+python3 ../tools/firmware.py build --release --example audio --no-default-features
+"""
+
+[tasks.flash-audio]
+description = "Build and flash the audio test at ESPFLASH_PORT, then monitor serial output"
+dir = "{{config_root}}/billy-controller"
+raw = true
+run = """
+: "${LIBCLANG_PATH:?Run mise run setup before building}"
+: "${ESPFLASH_PORT:?Set ESPFLASH_PORT to your ESP32 serial port (see README.md)}"
+python3 ../tools/firmware.py run --release --example audio --no-default-features
+"""
+
+[tasks.build]
+description = "Build the controller using WIFI_SSID and WIFI_PASSWORD from your shell"
+dir = "{{config_root}}/billy-controller"
+run = """
+: "${LIBCLANG_PATH:?Run mise run setup before building}"
+: "${WIFI_SSID?Set WIFI_SSID before building (see README.md)}"
+: "${WIFI_PASSWORD?Set WIFI_PASSWORD before building (see README.md)}"
+python3 ../tools/firmware.py build --release --bin billy-controller
+"""
+
+[tasks.build-audio-transport]
+description = "Build the audio-only HTTP/TCP spike; AUDIO_SLOTS=2 or 4, no hardware access"
+dir = "{{config_root}}/billy-controller"
+run = """
+: "${LIBCLANG_PATH:?Run mise run setup before building}"
+python3 ../tools/firmware.py build --release --example audio_transport --no-default-features
+"""
+
+[tasks.check-audio-transport]
+description = "Run focused host audio-core/framing and sender checks; no ESP32 access"
+run = """
+set -eu
+test_dir=".audio-host-check-$$"
+mkdir -p "$test_dir"
+trap 'rm -f "$test_dir/core-tests"; rmdir "$test_dir"' EXIT
+rustc +stable --edition=2021 --test billy-controller/examples/audio_transport/host_tests.rs -o "$test_dir/core-tests"
+"$test_dir/core-tests"
+TMPDIR="$PWD/$test_dir" python3 -B -m unittest discover -s billy-cli -p test_audio_spike.py
+python3 -B -m unittest discover -s billy-cli -p test_audio_contract.py
+"""
+
+[tasks.check-controller-host]
+description = "Check compact commands, bounded request reads and heap arithmetic without hardware"
+run = """
+set -eu
+test_dir=$(mktemp -d "$PWD/.controller-host-check.XXXXXX")
+trap 'rm -f "$test_dir/body-tests" "$test_dir/memory-tests"; rmdir "$test_dir"' EXIT
+rustc +stable --edition=2021 --test -D warnings billy-controller/src/request_body.rs -o "$test_dir/body-tests"
+"$test_dir/body-tests"
+rustc +stable --edition=2021 --test -D warnings billy-controller/src/memory_utils.rs -o "$test_dir/memory-tests"
+"$test_dir/memory-tests"
+cargo +stable test --manifest-path shared-models/Cargo.toml --locked
+"""
+
+[tasks.check-audio-client]
+description = "Stable-host Rust client and CLI checks; no hardware access"
+run = """
+set -eu
+cargo +stable test --manifest-path billy-cli/Cargo.toml
+cargo +stable test --manifest-path billy-client/Cargo.toml
+cargo +stable clippy --manifest-path billy-cli/Cargo.toml --all-targets -- -D warnings
+cargo +stable clippy --manifest-path billy-client/Cargo.toml --all-targets -- -D warnings
+cargo +stable fmt --manifest-path billy-client/Cargo.toml -- --check
+cargo +stable fmt --manifest-path billy-cli/Cargo.toml -- --check
+"""
+
+[tasks.build-audio-client]
+description = "Build the native audio-only Rust CLI on stable host Rust"
+run = "cargo +stable build --release --manifest-path billy-cli/Cargo.toml"
+
+[tasks.flash]
+description = "Build and flash the controller at ESPFLASH_PORT, then monitor serial output"
+dir = "{{config_root}}/billy-controller"
+raw = true
+run = """
+: "${LIBCLANG_PATH:?Run mise run setup before building}"
+: "${WIFI_SSID?Set WIFI_SSID before building (see README.md)}"
+: "${WIFI_PASSWORD?Set WIFI_PASSWORD before building (see README.md)}"
+: "${ESPFLASH_PORT:?Set ESPFLASH_PORT to your ESP32 serial port (see README.md)}"
+python3 ../tools/firmware.py run --release --bin billy-controller
+"""

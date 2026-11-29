@@ -1,19 +1,21 @@
 pub mod billy_bass_tests;
+mod hardware;
 pub mod mouth;
 use esp_idf_svc::hal::delay::FreeRtos;
 use esp_idf_svc::hal::gpio::*;
 use esp_idf_svc::hal::ledc::{LedcDriver, LedcTimerDriver, Resolution, LEDC};
 use esp_idf_svc::hal::units::Hertz;
+use hardware::{HeadIn3, HeadIn4, MotorPins, MouthIn1, MouthIn2};
 
 pub struct BillyBass {
     // Head motor control
     head_enable: LedcDriver<'static>,
-    head_in3: PinDriver<'static, Gpio25, Output>,
-    head_in4: PinDriver<'static, Gpio14, Output>,
+    head_in3: PinDriver<'static, HeadIn3, Output>,
+    head_in4: PinDriver<'static, HeadIn4, Output>,
     // Mouth motor control
     mouth_enable: LedcDriver<'static>,
-    mouth_in1: PinDriver<'static, Gpio27, Output>,
-    mouth_in2: PinDriver<'static, Gpio26, Output>,
+    mouth_in1: PinDriver<'static, MouthIn1, Output>,
+    mouth_in2: PinDriver<'static, MouthIn2, Output>,
     current_mouth_direction: MouthDirection,
 }
 
@@ -25,6 +27,7 @@ pub enum MouthDirection {
 
 impl BillyBass {
     pub fn new(pins: Pins, ledc: LEDC) -> Self {
+        let pins = MotorPins::take(pins);
         let timer_config = esp_idf_svc::hal::ledc::config::TimerConfig::new()
             .frequency(Hertz(25_000)) // 25kHz (Above human hearing range)
             .resolution(Resolution::Bits8);
@@ -32,14 +35,14 @@ impl BillyBass {
         let head_timer = LedcTimerDriver::new(ledc.timer0, &timer_config).unwrap();
         let mouth_timer = LedcTimerDriver::new(ledc.timer1, &timer_config).unwrap();
 
-        let head_enable = LedcDriver::new(ledc.channel0, head_timer, pins.gpio16).unwrap();
+        let head_enable = LedcDriver::new(ledc.channel0, head_timer, pins.head_enable).unwrap();
 
-        let mouth_enable = LedcDriver::new(ledc.channel1, mouth_timer, pins.gpio5).unwrap();
+        let mouth_enable = LedcDriver::new(ledc.channel1, mouth_timer, pins.mouth_enable).unwrap();
 
-        let head_in3 = PinDriver::output(pins.gpio25).unwrap();
-        let head_in4 = PinDriver::output(pins.gpio14).unwrap();
-        let mouth_in1 = PinDriver::output(pins.gpio27).unwrap();
-        let mouth_in2 = PinDriver::output(pins.gpio26).unwrap();
+        let head_in3 = PinDriver::output(pins.head_in3).unwrap();
+        let head_in4 = PinDriver::output(pins.head_in4).unwrap();
+        let mouth_in1 = PinDriver::output(pins.mouth_in1).unwrap();
+        let mouth_in2 = PinDriver::output(pins.mouth_in2).unwrap();
 
         BillyBass {
             head_enable,

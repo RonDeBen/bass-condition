@@ -1,0 +1,229 @@
+# ESP32-S3 dual USB-C N16R8 board, owner-supplied pinout (2026-11-29).
+# Product: https://www.amazon.com/dp/B0CKXJLP4B
+# N16R8 advertises 16 MB flash / 8 MB octal PSRAM; physical module unverified.
+# Proposed assignments, NOT verified physical connections.
+# Silicon inventory, not header order; GPIO26-34 are not exposed on this module.
+# Reference: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.0.html
+chip = "esp32s3"
+
+[[pins]]
+gpio = 0
+notes = "Boot strapping pin; BOOT button. Reserved for startup."
+
+[[pins]]
+gpio = 1
+
+[[pins]]
+gpio = 2
+notes = "Blink diagnostic output only; the supplied pinout does not show an LED here."
+
+[[pins]]
+gpio = 3
+notes = "Boot strapping / JTAG-selection pin. Reserved for startup."
+
+[[pins]]
+gpio = 4
+
+[[pins]]
+gpio = 5
+signal = "mouth_enable"
+description = "Mouth PWM enable"
+notes = "Proposed connection; unlike classic ESP32, GPIO5 is not a strapping pin."
+
+[[pins]]
+gpio = 6
+signal = "head_in3"
+description = "Head/torso direction IN3"
+notes = "Proposed replacement for classic ESP32 GPIO25."
+
+[[pins]]
+gpio = 7
+signal = "mouth_in2"
+description = "Mouth direction IN2"
+notes = "Proposed replacement for classic ESP32 GPIO26; GPIO26 is reserved for memory on S3."
+
+[[pins]]
+gpio = 8
+signal = "mouth_in1"
+description = "Mouth direction IN1"
+notes = "Proposed replacement for classic ESP32 GPIO27; GPIO27 is reserved for memory on S3."
+
+[[pins]]
+gpio = 9
+signal = "audio_din"
+description = "I2S data output to DAC DIN"
+notes = "Proposed replacement for classic ESP32 GPIO23, which does not exist on S3."
+
+[[pins]]
+gpio = 10
+
+[[pins]]
+gpio = 11
+
+[[pins]]
+gpio = 12
+
+[[pins]]
+gpio = 13
+
+[[pins]]
+gpio = 14
+signal = "head_in4"
+description = "Head/torso direction IN4"
+notes = "Retains classic ESP32 assignment; physical connection unverified."
+
+[[pins]]
+gpio = 15
+notes = "Optional 32 kHz crystal function; historical P15 audio wire is not the selected LRCK connection."
+
+[[pins]]
+gpio = 16
+signal = "head_enable"
+description = "Head/torso PWM enable"
+notes = "Retains classic ESP32 assignment; physical connection unverified."
+
+[[pins]]
+gpio = 17
+signal = "audio_lrck"
+description = "I2S DAC LRCK / word-select output"
+notes = "Proposed replacement for classic ESP32 GPIO19; preserves S3 native USB."
+
+[[pins]]
+gpio = 18
+signal = "audio_bck"
+description = "I2S DAC BCK / bit-clock output"
+notes = "Retains classic ESP32 assignment; physical connection unverified."
+
+[[pins]]
+gpio = 19
+notes = "Native USB D-; reserved for the ESP32-S3 USB connector."
+
+[[pins]]
+gpio = 20
+notes = "Native USB D+; reserved for the ESP32-S3 USB connector."
+
+[[pins]]
+gpio = 21
+
+[[pins]]
+gpio = 26
+notes = "Reserved for module flash/PSRAM; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 27
+notes = "Reserved for module flash/PSRAM; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 28
+notes = "Reserved for module flash/PSRAM; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 29
+notes = "Reserved for module flash/PSRAM; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 30
+notes = "Reserved for module flash/PSRAM; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 31
+notes = "Reserved for module flash/PSRAM; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 32
+notes = "Reserved for module flash/PSRAM; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 33
+notes = "Reserved for octal memory; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 34
+notes = "Reserved for octal memory; not exposed in the supplied header pinout."
+
+[[pins]]
+gpio = 35
+notes = "Reserved for N16R8 octal PSRAM even though shown on the header; do not wire."
+
+[[pins]]
+gpio = 36
+notes = "Reserved for N16R8 octal PSRAM even though shown on the header; do not wire."
+
+[[pins]]
+gpio = 37
+notes = "Reserved for N16R8 octal PSRAM even though shown on the header; do not wire."
+
+[[pins]]
+gpio = 38
+notes = "Output-capable on S3; not the classic ESP32 input-only restriction."
+
+[[pins]]
+gpio = 39
+notes = "JTAG MTCK alternate function."
+
+[[pins]]
+gpio = 40
+notes = "JTAG MTDO alternate function."
+
+[[pins]]
+gpio = 41
+notes = "JTAG MTDI alternate function."
+
+[[pins]]
+gpio = 42
+notes = "JTAG MTMS alternate function."
+
+[[pins]]
+gpio = 43
+notes = "UART0 TX; reserved for USB-to-UART flashing and console."
+
+[[pins]]
+gpio = 44
+notes = "UART0 RX; reserved for USB-to-UART flashing and console."
+
+[[pins]]
+gpio = 45
+notes = "Boot strapping pin; affects VDD_SPI selection. Reserved for startup."
+
+[[pins]]
+gpio = 46
+notes = "Input only and boot strapping pin; never use for motor/audio outputs."
+
+[[pins]]
+gpio = 47
+
+[[pins]]
+gpio = 48
+notes = "Addressable RGB LED in supplied pinout; reserved. GPIO high/low blink cannot drive its color protocol."
+
+[[other_labels]]
+label = "3V3 (two pins)"
+description = "3.3 V supply labels; never apply 5 V here."
+
+[[other_labels]]
+label = "5V0 / 5V"
+description = "Carrier power pin, not a GPIO. Verify USB-derived voltage and power arrangement before using it; do not combine external power and USB by assumption."
+
+[[other_labels]]
+label = "GND (four pins)"
+description = "Ground/reference labels; not speaker-output terminals."
+
+[[other_labels]]
+label = "RST / EN"
+description = "Chip enable/reset; not a GPIO."
+
+[[other_labels]]
+label = "USB-to-UART / native USB"
+description = "Two USB-C connectors with different interfaces. Identify from physical labels; do not infer their role from left/right position."
+
+[[other_labels]]
+label = "DAC GND"
+description = "Connect PCM5102 module GND to ESP32 GND after checking existing ground paths."
+
+[[other_labels]]
+label = "DAC SCK"
+description = "Tie PCM5102 SCK to DAC GND for three-wire I2S unless already grounded by a jumper; no ESP32 MCLK GPIO."
+
+[[other_labels]]
+label = "DAC VIN"
+description = "Separate module power terminal. Use USB-derived 5 V only after verifying both DAC VIN rating and the carrier supply pin; amplifier power is not an assumed substitute."

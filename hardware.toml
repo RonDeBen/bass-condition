@@ -1,0 +1,185 @@
+# Editable source for firmware GPIO selection and the generated hardware tables.
+# signal is the firmware role or reservation; omit it when no role is assigned.
+# These are code assignments, NOT a record of verified physical connections.
+# Covers classic ESP32 silicon, not the unverified carrier's header order.
+# GPIO restrictions: https://docs.espressif.com/projects/esp-idf/en/v5.3.2/esp32/api-reference/peripherals/gpio.html
+# Module/header reference: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html
+chip = "esp32"
+
+[[pins]]
+gpio = 0
+notes = "Boot strapping pin; commonly connected to the BOOT button."
+
+[[pins]]
+gpio = 1
+notes = "UART0 TX; normally used for flashing and console output."
+
+[[pins]]
+gpio = 2
+notes = "Boot strapping pin."
+
+[[pins]]
+gpio = 3
+notes = "UART0 RX; normally used for flashing and console input."
+
+[[pins]]
+gpio = 4
+
+[[pins]]
+gpio = 5
+signal = "mouth_enable"
+description = "Mouth PWM enable"
+notes = "Boot strapping pin; connected circuitry can affect startup."
+
+[[pins]]
+gpio = 6
+notes = "Reserved for module SPI flash; do not use for application wiring."
+
+[[pins]]
+gpio = 7
+notes = "Reserved for module SPI flash; sometimes labeled D0."
+
+[[pins]]
+gpio = 8
+notes = "Reserved for module SPI flash; sometimes labeled D1."
+
+[[pins]]
+gpio = 9
+notes = "Reserved for module SPI flash; sometimes labeled D2."
+
+[[pins]]
+gpio = 10
+notes = "Reserved for module SPI flash; sometimes labeled D3."
+
+[[pins]]
+gpio = 11
+notes = "Reserved for module SPI flash; sometimes labeled CMD."
+
+[[pins]]
+gpio = 12
+notes = "Boot strapping / JTAG pin; boot level affects flash supply selection."
+
+[[pins]]
+gpio = 13
+notes = "JTAG alternate function."
+
+[[pins]]
+gpio = 14
+signal = "head_in4"
+description = "Head/torso direction IN4"
+notes = "JTAG alternate function."
+
+[[pins]]
+gpio = 15
+notes = "Boot strapping / JTAG pin. Historical audio LRCK wire was reported on P15; move it to the configured audio_lrck pin for the new test."
+
+[[pins]]
+gpio = 16
+signal = "head_enable"
+description = "Head/torso PWM enable"
+notes = "Usable on WROOM; reserved on WROVER/PSRAM variants. Confirm the actual module."
+
+[[pins]]
+gpio = 17
+notes = "Usable on WROOM; reserved on WROVER/PSRAM variants. Confirm the actual module."
+
+[[pins]]
+gpio = 18
+signal = "audio_bck"
+description = "I2S DAC BCK / bit-clock output"
+notes = "Used by the standalone PCM5102 audio test; connect to DAC BCK. Physical wiring and playback not yet verified."
+
+[[pins]]
+gpio = 19
+signal = "audio_lrck"
+description = "I2S DAC LRCK / word-select output"
+notes = "Used by the standalone PCM5102 audio test; connect to DAC LRCK instead of the reported P15 connection. Physical wiring and playback not yet verified."
+
+[[pins]]
+gpio = 21
+
+[[pins]]
+gpio = 22
+
+[[pins]]
+gpio = 23
+signal = "audio_din"
+description = "I2S data output from ESP32 to DAC DIN"
+notes = "Used by the standalone PCM5102 audio test; connect to DAC DIN. Physical wiring and playback not yet verified."
+
+[[pins]]
+gpio = 25
+signal = "head_in3"
+description = "Head/torso direction IN3"
+notes = "Also supports DAC1; not available for audio while assigned to this motor."
+
+[[pins]]
+gpio = 26
+signal = "mouth_in2"
+description = "Mouth direction IN2"
+notes = "Also supports DAC2; not available for audio while assigned to this motor."
+
+[[pins]]
+gpio = 27
+signal = "mouth_in1"
+description = "Mouth direction IN1"
+
+[[pins]]
+gpio = 32
+
+[[pins]]
+gpio = 33
+
+[[pins]]
+gpio = 34
+notes = "Input only; no internal pull-up/down."
+
+[[pins]]
+gpio = 35
+notes = "Input only; no internal pull-up/down."
+
+[[pins]]
+gpio = 36
+notes = "Input only; no internal pull-up/down; commonly labeled VP."
+
+[[pins]]
+gpio = 37
+notes = "Input only; no internal pull-up/down; not exposed on WROOM-32 module headers."
+
+[[pins]]
+gpio = 38
+notes = "Input only; no internal pull-up/down; not exposed on WROOM-32 module headers."
+
+[[pins]]
+gpio = 39
+notes = "Input only; no internal pull-up/down; commonly labeled VN."
+
+# Power/reset labels are not GPIOs and must never become firmware pin bindings.
+# These describe reference labels, not confirmed endpoints or supply choices.
+[[other_labels]]
+label = "3V3 / 3.3V"
+description = "3.3 V supply label; actual carrier power arrangement unverified."
+
+[[other_labels]]
+label = "5V / VIN"
+description = "Carrier power label, not a GPIO. Confirm the exact board and allowed supply before connecting; audio-board VIN is a separate terminal."
+
+[[other_labels]]
+label = "GND"
+description = "Ground/reference label; actual system grounding and wire endpoints unverified."
+
+[[other_labels]]
+label = "EN"
+description = "Chip enable/reset, not a GPIO; not controlled by the application."
+
+[[other_labels]]
+label = "DAC GND"
+description = "Connect PCM5102 module GND to ESP32 GND for the I2S reference; not a speaker-output terminal."
+
+[[other_labels]]
+label = "DAC SCK"
+description = "Tie PCM5102 SCK to DAC GND for the three-wire I2S test, unless already grounded by a module jumper; no ESP32 MCLK GPIO."
+
+[[other_labels]]
+label = "DAC VIN"
+description = "Owner-reported DAOKI GY-PCM5102 module power input, not a GPIO. Use ESP32 USB-derived 5V only after confirming the module accepts 5V and the carrier pin supplies it. Board revision/regulator and supply remain unverified; never use amplifier power by assumption."

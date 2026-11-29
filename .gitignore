@@ -9,3 +9,19 @@ target/
 *.swo
 
 **/.embuild
+
+# Local Python environments
+**/.venv/
+
+# Machine-local mise configuration and generated Espressif environment
+mise.local.toml
+.mise/export-esp.sh
+
+# Local source music, converted audio and sanitized trial receipts (not fixtures)
+/*.mp3
+/local-media/
+/local-audio-reports/
+
+# Keep the independently tested host dependency resolutions reproducible.
+!/billy-client/Cargo.lock
+!/billy-cli/Cargo.lock
